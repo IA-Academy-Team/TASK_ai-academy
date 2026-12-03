@@ -17,13 +17,20 @@ async function makeAdminCookie(email: string) {
 }
 
 describe("GET /equipo", () => {
-  it("responde 200 y lista a los usuarios activos", async () => {
+  it("responde 200 y lista a los usuarios activos para un admin", async () => {
     const app = createApp();
-    const cookie = await signUpAndGetCookie("team1@test.local");
+    const { cookie } = await makeAdminCookie("team1@test.local");
     const res = await supertest(app).get("/equipo").set("Cookie", cookie);
     expect(res.status).toBe(200);
     expect(res.text).toContain("Operatividad");
     expect(res.text).toContain("Operatividad por colaborador");
+  });
+
+  it("responde 403 para un usuario no admin", async () => {
+    const app = createApp();
+    const cookie = await signUpAndGetCookie("team-no-admin@test.local");
+    const res = await supertest(app).get("/equipo").set("Cookie", cookie);
+    expect(res.status).toBe(403);
   });
 
   it("redirige a login sin sesión", async () => {
@@ -36,7 +43,7 @@ describe("GET /equipo", () => {
     "responde 200 con periodo=%s",
     async (periodo) => {
       const app = createApp();
-      const cookie = await signUpAndGetCookie(
+      const { cookie } = await makeAdminCookie(
         `team-period-${periodo}@test.local`,
       );
       const res = await supertest(app)
@@ -48,7 +55,7 @@ describe("GET /equipo", () => {
 
   it("un periodo inválido cae al semanal por defecto (200)", async () => {
     const app = createApp();
-    const cookie = await signUpAndGetCookie("team-period-bad@test.local");
+    const { cookie } = await makeAdminCookie("team-period-bad@test.local");
     const res = await supertest(app)
       .get("/equipo?periodo=invalido")
       .set("Cookie", cookie);

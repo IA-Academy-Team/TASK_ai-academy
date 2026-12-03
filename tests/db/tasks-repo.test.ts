@@ -81,6 +81,42 @@ describe("tasks-repo", () => {
     expect(list.map((t) => t.title)).toEqual(["Tarea 1", "Tarea 2"]);
   });
 
+  it("createTask incrementa el orden también para tareas independientes (sin proyecto)", async () => {
+    const owner = await makeUser("tr-independent1@test.local");
+
+    const t1 = await createTask({
+      projectId: null,
+      title: "Independiente 1",
+      deliverable: "Entregable",
+      description: "",
+      ownerId: owner.id,
+      priority: "media",
+      weight: 1,
+      estimate: "2",
+      dependencyId: null,
+      due: "2026-01-10",
+      supportIds: [],
+      actorId: owner.id,
+    });
+    expect(t1.order).toBe(1);
+
+    const t2 = await createTask({
+      projectId: null,
+      title: "Independiente 2",
+      deliverable: "Entregable",
+      description: "",
+      ownerId: owner.id,
+      priority: "media",
+      weight: 1,
+      estimate: "2",
+      dependencyId: null,
+      due: "2026-01-11",
+      supportIds: [],
+      actorId: owner.id,
+    });
+    expect(t2.order).toBe(2);
+  });
+
   it("transitionTask bloquea activar si la dependencia no está completada", async () => {
     const leader = await makeUser("tr-leader2@test.local");
     const project = await makeProject(leader.id);
@@ -430,6 +466,54 @@ describe("teamLoad", () => {
     const rows = await teamLoad({ from: "2026-03-01", to: "2026-03-31" });
     const row = rows.find((r) => r.userId === leader.id);
     expect(row?.openHours).toBe(3);
+  });
+
+  it("horas registradas (mes) suma apoyo y tareas aún no completadas, a diferencia de las confirmadas", async () => {
+    const leader = await makeUser("team-reg-leader@test.local");
+    const supporter = await makeUser("team-reg-support@test.local");
+    const project = await makeProject(leader.id);
+    const today = new Date().toISOString().slice(0, 10);
+
+    const task = await createTask({
+      projectId: project.id,
+      title: "Activa con apoyo",
+      deliverable: "E",
+      description: "",
+      ownerId: leader.id,
+      priority: "media",
+      weight: 1,
+      estimate: "6",
+      dependencyId: null,
+      due: "2026-01-15",
+      supportIds: [supporter.id],
+      actorId: leader.id,
+    });
+    await transitionTask(task.id, "activa", leader.id, {});
+    await logHours({
+      taskId: task.id,
+      userId: leader.id,
+      role: "owner",
+      date: today,
+      hours: "2",
+    });
+    await logHours({
+      taskId: task.id,
+      userId: supporter.id,
+      role: "support",
+      date: today,
+      hours: "1.5",
+    });
+
+    const rows = await teamLoad();
+    const leaderRow = rows.find((r) => r.userId === leader.id);
+    const supporterRow = rows.find((r) => r.userId === supporter.id);
+
+    // No se completó la tarea: "confirmadas" sigue en 0 para ambos.
+    expect(leaderRow?.confirmedMonthHours).toBe(0);
+    expect(supporterRow?.confirmedMonthHours).toBe(0);
+    // "Registradas" sí refleja lo cargado, incluyendo al apoyo.
+    expect(leaderRow?.registeredMonthHours).toBe(2);
+    expect(supporterRow?.registeredMonthHours).toBe(1.5);
   });
 });
 

@@ -104,10 +104,10 @@ export async function createTask(input: {
   );
 
   const row = await db.transaction(async (tx) => {
-    // La secuencia (order) y el bloqueo de fila solo aplican a tareas
-    // ancladas a un proyecto — una tarea independiente no compite por orden
-    // con nadie, siempre es la primera de su (inexistente) lista.
-    let order = 1;
+    // Las tareas independientes comparten una sola lista (ver moveTaskOrder,
+    // que ya las agrupa con isNull) — su orden también debe ser correlativo,
+    // no fijo en 1.
+    let order: number;
     if (input.projectId) {
       const projectId = input.projectId;
       // Lock the project row so two concurrent creates can't both count the
@@ -122,6 +122,12 @@ export async function createTask(input: {
         .select({ value: count() })
         .from(tasks)
         .where(eq(tasks.projectId, projectId));
+      order = existing + 1;
+    } else {
+      const [{ value: existing }] = await tx
+        .select({ value: count() })
+        .from(tasks)
+        .where(isNull(tasks.projectId));
       order = existing + 1;
     }
 
@@ -721,6 +727,7 @@ export async function teamLoad(dueRange?: { from: string; to: string }) {
     supportRows,
     openTaskRows,
     monthLogRows,
+    registeredMonthRows,
   ] = await Promise.all([
     db
       .select({ ownerId: tasks.ownerId, value: count() })
@@ -797,6 +804,14 @@ export async function teamLoad(dueRange?: { from: string; to: string }) {
           gte(taskLogs.date, monthStart),
         ),
       ),
+    // Horas realmente registradas: todo lo que la persona cargó este mes,
+    // como responsable o como apoyo, sin importar si la tarea ya se completó.
+    db
+      .select({ userId: taskLogs.userId, hours: taskLogs.hours })
+      .from(taskLogs)
+      .where(
+        and(inArray(taskLogs.userId, userIds), gte(taskLogs.date, monthStart)),
+      ),
   ]);
 
   // Horas abiertas = estimado - registrado (mínimo 0) de las tareas abiertas,
@@ -844,6 +859,7 @@ export async function teamLoad(dueRange?: { from: string; to: string }) {
   const ownedByUser = countByUser(ownedRows);
   const supportByUser = countByUser(supportRows);
   const monthLogsByUser = logsByUser(monthLogRows);
+  const registeredByUser = logsByUser(registeredMonthRows);
 
   return activeUsers.map((u) => ({
     userId: u.id,
@@ -855,6 +871,7 @@ export async function teamLoad(dueRange?: { from: string; to: string }) {
     support: supportByUser.get(u.id) ?? 0,
     openHours: openHoursRemaining(openTasksByUser.get(u.id) ?? []),
     confirmedMonthHours: declaredHours(monthLogsByUser.get(u.id) ?? []),
+    registeredMonthHours: declaredHours(registeredByUser.get(u.id) ?? []),
     weeklyCapacityHours: u.weeklyCapacityHours,
   }));
 }

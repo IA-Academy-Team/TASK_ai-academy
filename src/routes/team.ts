@@ -14,8 +14,9 @@ import {
   monthStartOf,
   toDateString,
 } from "../domain/dates.ts";
-import { isAdminRole } from "../domain/roles.ts";
+import { ADMIN_ROLE, isAdminRole } from "../domain/roles.ts";
 import { HttpError } from "../lib/http-error.ts";
+import { authorize } from "../middleware/authorize.ts";
 
 export const teamRouter = Router();
 
@@ -49,7 +50,7 @@ function capacityForPeriod(period: Period, weeklyCapacityHours: number) {
   return weeklyCapacityHours;
 }
 
-teamRouter.get("/equipo", async (req, res) => {
+teamRouter.get("/equipo", authorize(ADMIN_ROLE), async (req, res) => {
   if (!req.user) {
     res.redirect("/login");
     return;

@@ -22,14 +22,14 @@
         <div class="project-create-head"><h2 id="project-create-title">Información general</h2><span class="step-chip">Proyecto nuevo</span></div>
         <% if (error) { %><div class="error project-create-error"><%= error %></div><% } %>
         <form id="project-create-form" method="post" action="/proyectos" class="project-create-grid">
-          <input type="hidden" name="limitActive" value="2" /><input type="hidden" name="limitReview" value="2" />
+          <input type="hidden" name="limitActive" value="6" /><input type="hidden" name="limitReview" value="6" />
           <div class="field"><label for="project-name">Nombre del proyecto *</label><input id="project-name" name="name" maxlength="120" required placeholder="Ej.: Actualización Nébula" /></div>
           <div class="field"><label for="project-code">Código interno</label><input id="project-code" class="project-create-code" disabled value="Se asignará al crear" /></div>
           <div class="field full"><label for="project-objective">Objetivo del proyecto *</label><textarea id="project-objective" name="objective" maxlength="500" required placeholder="Describe el resultado que se debe conseguir."></textarea></div>
           <div class="field"><label for="project-leader">Líder del proyecto *</label><select id="project-leader" name="leaderId" required><option value="">Selecciona un líder</option><% leaderCandidates.forEach(function(person) { %><option value="<%= person.id %>"><%= person.name %></option><% }) %></select></div>
           <div class="field"><label for="project-start">Fecha de inicio *</label><input id="project-start" type="date" name="start" required /></div>
           <div class="field"><label for="project-due">Fecha de entrega prevista *</label><input id="project-due" type="date" name="due" required /></div>
-          <div class="field"><label for="project-active-limit">Máximo de tareas simultáneas en ejecución</label><input id="project-active-limit" type="number" min="1" max="20" value="2" disabled /><p class="project-limits-note">El límite inicial es 2 y se puede ajustar en la configuración del proyecto.</p></div>
+          <div class="field"><label for="project-active-limit">Máximo de tareas simultáneas en ejecución</label><input id="project-active-limit" type="number" min="1" max="20" value="6" disabled /><p class="project-limits-note">El límite inicial es 6 y se puede ajustar en la configuración del proyecto.</p></div>
           <div class="field full"><label>Integrantes del proyecto</label><div class="project-members" id="project-members"><% users.forEach(function(person) { %><label class="person-chip"><input type="checkbox" name="members" value="<%= person.id %>" /><span class="chip-avatar"><%= (person.name || '?').split(' ').map(function(part) { return part.charAt(0); }).slice(0, 2).join('').toUpperCase() %></span><span><%= person.name %></span></label><% }) %></div></div>
           <div class="project-create-actions full"><p class="project-draft-note"><%- include('../partials/icon', { kind: 'clock', size: 14 }) %><span>El borrador se guarda en este navegador.</span></p><a class="btn" href="/proyectos">Cancelar</a><button type="submit" class="btn primary">Crear proyecto y agregar tareas <%- include('../partials/icon', { kind: 'chevron-right', size: 16 }) %></button></div>
         </form>
