@@ -51,7 +51,7 @@
         <thead><tr><th>Colaborador</th><th>Principal / apoyo</th><th>Pendientes</th><th>En ejecución</th><th>Horas presupuestadas abiertas</th><th>Horas registradas (mes)</th><th>Horas confirmadas (mes)</th><th>Capacidad ref./sem.</th></tr></thead>
         <tbody>
           <% rows.forEach(function(r) { %>
-          <tr style="cursor:pointer" onclick="aiacademyOpenPersonModal('<%= r.userId %>', '<%= r.name %>')">
+          <tr style="cursor:pointer" onclick="aiacademyOpenPersonModal('<%= r.userId %>', '<%= r.name %>')" tabindex="0">
             <td><span class="team-person"><span class="chip-avatar" style="--chip-bg:<%= r.color || 'var(--primary)' %>;--chip-fg:var(--primary-text)"><%= (r.name || '?').charAt(0).toUpperCase() %></span><%= r.name %></span></td>
             <td><%= r.owned %> / <%= r.support %></td>
             <td><%= r.pending %></td>

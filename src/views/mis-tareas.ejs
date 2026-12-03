@@ -48,7 +48,7 @@
           <thead><tr><th>Tarea</th><th>Proyecto</th><th>Estado</th><th>Vence</th></tr></thead>
           <tbody>
             <% m.rows.forEach(function(r) { %>
-            <tr onclick="location.href='/tareas/<%= r.id %>'" style="cursor:pointer">
+            <tr onclick="location.href='/tareas/<%= r.id %>'" style="cursor:pointer" tabindex="0">
               <td><%= r.title %></td>
               <td><%= r.projectName %></td>
               <td><span class="badge <%= r.status %>"><%= r.status %></span></td>
@@ -107,7 +107,7 @@
         <thead><tr><th>Orden</th><th>Tarea / entregable</th><th>Responsable único</th><th>Prioridad</th><th>Horas</th><th>Estado</th><th>Acción</th></tr></thead>
         <tbody>
           <% tasks.forEach(function(r) { %>
-          <tr onclick="location.href='/tareas/<%= r.task.id %>'" style="cursor:pointer">
+          <tr onclick="location.href='/tareas/<%= r.task.id %>'" style="cursor:pointer" tabindex="0">
             <td>#<%= r.task.order %></td>
             <td><span class="my-task-title"><%= r.task.title %></span><span class="my-task-deliverable"><%= r.projectName || "Independiente" %> · <%= r.task.deliverable %></span></td>
             <td><%= user.name || user.email %></td>
@@ -133,7 +133,7 @@
         <thead><tr><th>Tarea</th><th>Proyecto</th><th>Estado</th><th>Vence</th></tr></thead>
         <tbody>
           <% support.forEach(function(r) { %>
-          <tr onclick="location.href='/tareas/<%= r.task.id %>'" style="cursor:pointer">
+          <tr onclick="location.href='/tareas/<%= r.task.id %>'" style="cursor:pointer" tabindex="0">
             <td><%= r.task.title %></td>
             <td><%= r.projectName || "Independiente" %></td>
             <td><span class="badge <%= r.task.status %>"><%= r.task.status %></span></td>

@@ -246,6 +246,16 @@ function aiacademySignOut(button) {
     subtree: true,
   });
 
+  // Filas de tabla clickeables (tr[onclick] con tabindex="0") activables
+  // con Enter/Espacio — las mismas que ya navegan o abren un modal al click.
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var row = e.target.closest('tr[tabindex="0"]');
+    if (!row) return;
+    e.preventDefault();
+    row.click();
+  });
+
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
       var toClose = document.querySelector(

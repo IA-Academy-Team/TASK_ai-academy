@@ -91,3 +91,22 @@ a su propio bloque `<style>` — no hay un set único fijo, pero todos derivan d
    el patrón de `admin/usuarios.ejs`.
 4. Toda acción representada solo por ícono lleva `aria-label` (o `title`, ya cubierto en
    `navbar.ejs` para acciones dinámicas).
+5. Toda fila de tabla clickeable (`<tr onclick="...">`) lleva `tabindex="0"` y es activable con
+   Enter/Espacio — manejador único en `sidebar.ejs`, mismo patrón que foco/Escape de modales.
+
+## Addendum — segunda pasada (2026-12-03)
+
+Brief nuevo pidió variantes de botón (PRIMARY/SECONDARY/TERTIARY/ICON/DESTRUCTIVE), radio `8px` y
+tipografía `14px` para botones. Verificado: el sistema de 5 roles **ya existe**
+(`.btn.primary`/`.btn`/`.btn.subtle`/`.btn.danger`/`.btn-icon`) — no hay nada que centralizar de
+nuevo. Los dos valores numéricos (radio `12px→8px`, fuente `12px→14px`) **no se tocaron**: ver
+`INVENTARIO_BOTONES_ICONOS.md` para el porqué (token de radio compartido con inputs/selects;
+cambio de tamaño de botón en decenas de vistas sin poder verificarlo renderizado). Quedan en
+`PENDIENTES_Y_RECOMENDACIONES.md` como cambio futuro, a aplicar con sesión de navegador
+funcionando.
+
+Gaps reales encontrados en esta pasada (no existían antes, sí lo pedía el brief):
+- Estado `loading` de botón (spinner mientras un formulario envía) — no existe, no se agregó.
+- Estado `:disabled` explícito en CSS de `.btn` — no existe, no se agregó.
+
+Ambos quedan documentados en `PENDIENTES_Y_RECOMENDACIONES.md`, no implementados a ciegas.

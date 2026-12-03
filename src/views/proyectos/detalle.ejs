@@ -212,7 +212,7 @@
         <thead><tr><th>#</th><th>Tarea</th><th>Responsable</th><th>Prioridad</th><th>Estado</th><th>Vence</th><th></th></tr></thead>
         <tbody>
           <% tasks.forEach(function(t) { %>
-          <tr onclick="location.href='/tareas/<%= t.id %>'" style="cursor:pointer">
+          <tr onclick="location.href='/tareas/<%= t.id %>'" style="cursor:pointer" tabindex="0">
             <td><%= t.order %></td>
             <td><strong><%= t.title %></strong><br/><small class="muted"><%= t.deliverable %></small></td>
             <td><% const owner = ownerCandidates.find(function(u){ return u.id === t.ownerId }); %><%= owner ? owner.name : t.ownerId %></td>
