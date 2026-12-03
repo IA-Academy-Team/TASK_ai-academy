@@ -25,31 +25,39 @@
     <section class="card pad">
       <div class="table-wrap">
       <table class="table">
-        <thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <thead><tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
         <tbody>
           <% users.forEach(function(u) { %>
+          <% var canActOnOther = u.id !== user.id; %>
+          <% var hasActions = canActOnOther; %>
           <tr>
-            <td><%= u.name %></td>
-            <td><%= u.email %></td>
             <td>
-              <div style="display:flex;gap:8px;align-items:center">
-                <span class="badge <%= u.role %>"><%= roleLabels[u.role] || u.role %></span>
-                <% if (u.id !== user.id) { %>
-                <button type="button" class="btn-icon" aria-label="Cambiar rol de <%= u.name %>" onclick='openRoleModal("<%= u.id %>", <%- JSON.stringify(u.name) %>, "<%= u.role %>")'><%- include('../partials/icon', { kind: 'edit', size: 14 }) %></button>
-                <% } %>
-              </div>
+              <span class="team-person">
+                <span class="chip-avatar" style="--chip-bg:<%= u.color || 'var(--primary)' %>;--chip-fg:var(--primary-text)"><%= (u.name || u.email || '?').charAt(0).toUpperCase() %></span>
+                <span>
+                  <strong style="display:block;color:var(--ink)"><%= u.name %></strong>
+                  <span style="display:block;color:var(--muted);font-size:11px"><%= u.email %></span>
+                </span>
+              </span>
             </td>
+            <td><span class="badge <%= u.role %>"><%= roleLabels[u.role] || u.role %></span></td>
             <td><span class="badge <%= u.isActive ? '' : 'off' %>"><%= u.isActive ? 'activo' : 'inactivo' %></span></td>
             <td>
-              <% if (u.isActive || u.id !== user.id) { %>
-              <div style="display:flex;flex-wrap:wrap;gap:6px">
-                  <% if (u.isActive) { %>
-                  <form method="post" action="/admin/usuarios/<%= u.id %>/desactivar"><button type="submit" class="btn subtle">Desactivar</button></form>
+              <% if (hasActions) { %>
+              <div class="kebab">
+                <button type="button" class="btn-icon" aria-label="Más acciones para <%= u.name %>" aria-haspopup="true" onclick="aiacademyToggleRowMenu(this)"><%- include('../partials/icon', { kind: 'more', size: 16 }) %></button>
+                <div class="row-menu">
+                  <% if (canActOnOther) { %>
+                  <button type="button" class="row-menu-item" onclick='closeAllRowMenus();openRoleModal("<%= u.id %>", <%- JSON.stringify(u.name) %>, "<%= u.role %>")'>Cambiar rol</button>
                   <% } %>
-                  <% if (u.id !== user.id) { %>
-                  <form method="post" action="/admin/usuarios/<%= u.id %>/restablecer-password" onsubmit='return aiacademyConfirmSubmit(this, "¿Restablecer la contraseña de <%= u.name %> a la genérica? Va a tener que cambiarla al volver a iniciar sesión.")'><button type="submit" class="btn subtle">Restablecer contraseña</button></form>
-                  <button type="button" class="btn danger" data-user-id="<%= u.id %>" data-user-name="<%= u.name %>" onclick="openDeleteModal(this)">Eliminar</button>
+                  <% if (u.isActive && canActOnOther) { %>
+                  <form method="post" action="/admin/usuarios/<%= u.id %>/desactivar"><button type="submit" class="row-menu-item">Desactivar</button></form>
                   <% } %>
+                  <% if (canActOnOther) { %>
+                  <form method="post" action="/admin/usuarios/<%= u.id %>/restablecer-password" onsubmit='return aiacademyConfirmSubmit(this, "¿Restablecer la contraseña de <%= u.name %> a la genérica? Va a tener que cambiarla al volver a iniciar sesión.")'><button type="submit" class="row-menu-item">Restablecer contraseña</button></form>
+                  <button type="button" class="row-menu-item row-menu-item-danger" data-user-id="<%= u.id %>" data-user-name="<%= u.name %>" onclick="closeAllRowMenus();openDeleteModal(this)">Eliminar</button>
+                  <% } %>
+                </div>
               </div>
               <% } %>
             </td>
@@ -120,6 +128,20 @@
   </main>
 </div>
 <script>
+function closeAllRowMenus() {
+  document.querySelectorAll('.row-menu.open').forEach(function (m) { m.classList.remove('open'); });
+}
+function aiacademyToggleRowMenu(trigger) {
+  var menu = trigger.nextElementSibling;
+  var opening = !menu.classList.contains('open');
+  closeAllRowMenus();
+  if (opening) menu.classList.add('open');
+}
+document.addEventListener('click', function (e) {
+  document.querySelectorAll('.kebab .row-menu.open').forEach(function (menu) {
+    if (!menu.parentElement.contains(e.target)) menu.classList.remove('open');
+  });
+});
 function openRoleModal(id, name, role) {
   var form = document.getElementById('change-role-form');
   form.setAttribute('action', '/admin/usuarios/' + id + '/rol');

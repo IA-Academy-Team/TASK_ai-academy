@@ -52,7 +52,7 @@
         <tbody>
           <% rows.forEach(function(r) { %>
           <tr style="cursor:pointer" onclick="aiacademyOpenPersonModal('<%= r.userId %>', '<%= r.name %>')">
-            <td><span class="team-person"><span class="chip-avatar" style="--chip-bg:<%= r.color || '#7346CC' %>;--chip-fg:#fff"><%= (r.name || '?').charAt(0).toUpperCase() %></span><%= r.name %></span></td>
+            <td><span class="team-person"><span class="chip-avatar" style="--chip-bg:<%= r.color || 'var(--primary)' %>;--chip-fg:var(--primary-text)"><%= (r.name || '?').charAt(0).toUpperCase() %></span><%= r.name %></span></td>
             <td><%= r.owned %> / <%= r.support %></td>
             <td><%= r.pending %></td>
             <td><%= r.active %></td>

@@ -33,7 +33,7 @@
 
   <div class="sidebar-bottom">
     <a class="sidebar-user" href="/perfil" aria-label="Mi perfil — <%= user.name || user.email %>">
-      <span class="sidebar-avatar" style="background:<%= user.color || '#7346CC' %>"><%= (user.name || user.email || "?").charAt(0).toUpperCase() %></span>
+      <span class="sidebar-avatar" style="background:<%= user.color || 'var(--primary)' %>"><%= (user.name || user.email || "?").charAt(0).toUpperCase() %></span>
       <span class="sidebar-user-name"><%= user.name || user.email %></span>
     </a>
     <button type="button" class="navbtn" aria-label="Salir" onclick="aiacademySignOut(this)"><%- include('./icon', { kind: 'logout', size: 16 }) %><span class="navbtn-label">Salir</span></button>
@@ -47,6 +47,8 @@ function getToastStack() {
     el = document.createElement('div');
     el.id = 'toast-stack';
     el.className = 'toast-stack';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
     document.body.appendChild(el);
   }
   return el;
@@ -190,6 +192,84 @@ function aiacademySignOut(button) {
   var stream = new EventSource('/notificaciones/stream');
   stream.addEventListener('support-request', function (e) {
     showSupportAlert(JSON.parse(e.data));
+  });
+})();
+
+// Cierre con Escape y manejo de foco para modales y drawers de toda la app.
+// Es genérico: no depende de cómo cada vista abre su propio modal/drawer,
+// solo observa la clase "open" que todos comparten (ver styles.ejs).
+(function () {
+  function isVisible(el) {
+    return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+  }
+
+  function getFocusable(container) {
+    var nodes = container.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    );
+    return Array.prototype.filter.call(nodes, isVisible);
+  }
+
+  var lastFocused = null;
+
+  function onOverlayOpened(overlay) {
+    lastFocused = document.activeElement;
+    var panel = overlay.querySelector('.modal-panel, .drawer-panel');
+    if (!panel) return;
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    if (!panel.hasAttribute('tabindex')) panel.setAttribute('tabindex', '-1');
+    var focusable = getFocusable(panel);
+    (focusable[0] || panel).focus({ preventScroll: true });
+  }
+
+  function onOverlayClosed() {
+    if (lastFocused && typeof lastFocused.focus === 'function') {
+      lastFocused.focus({ preventScroll: true });
+    }
+    lastFocused = null;
+  }
+
+  new MutationObserver(function (mutations) {
+    mutations.forEach(function (m) {
+      var el = m.target;
+      if (!(el.classList.contains('modal') || el.classList.contains('drawer'))) return;
+      var isOpen = el.classList.contains('open');
+      var wasOpen = (m.oldValue || '').split(/\s+/).indexOf('open') !== -1;
+      if (isOpen && !wasOpen) onOverlayOpened(el);
+      else if (!isOpen && wasOpen) onOverlayClosed();
+    });
+  }).observe(document.body, {
+    attributes: true,
+    attributeFilter: ['class'],
+    attributeOldValue: true,
+    subtree: true,
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      var toClose = document.querySelector(
+        '.modal.open, .drawer.open, .row-menu.open, .notif-dropdown.open, .dropdown-select.open',
+      );
+      if (toClose) { toClose.classList.remove('open'); return; }
+      var openSidebar = document.querySelector('.sidebar.open');
+      if (openSidebar) openSidebar.classList.remove('open');
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    var panel = document.querySelector('.modal.open .modal-panel, .drawer.open .drawer-panel');
+    if (!panel) return;
+    var focusable = getFocusable(panel);
+    if (!focusable.length) return;
+    var first = focusable[0];
+    var last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
   });
 })();
 </script>
