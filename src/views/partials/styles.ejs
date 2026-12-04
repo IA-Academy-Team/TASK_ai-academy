@@ -280,17 +280,22 @@ a.card.kpi-link:hover{transform:translateY(-2px);box-shadow:var(--shadow-2)}
 .view-toggle a{padding:7px 14px;font-size:11px;font-weight:730;color:var(--text);background:var(--paper)}
 .view-toggle a.on{background:var(--primary);color:var(--primary-text)}
 .view-toggle a:focus-visible{outline:3px solid var(--focus-ring);outline-offset:-2px}
-.kanban-board{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:4px}
-.kanban-col{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-card);padding:12px;min-width:220px}
-.kanban-col-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:0 2px}
+.kanban-board{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:4px;height:580px}
+.kanban-col{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-card);padding:12px;min-width:220px;display:flex;flex-direction:column;height:100%;min-height:0;transition:background var(--t-fast) var(--ease),outline-color var(--t-fast) var(--ease)}
+.kanban-col.drag-over{background:var(--lav);outline:2px dashed var(--primary);outline-offset:-2px}
+.kanban-col-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:0 2px;flex:0 0 auto}
 .kanban-col-head h3{margin:0;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .kanban-col-head b{font-size:10px;font-weight:800;color:var(--primary);background:var(--lav);padding:1px 7px;border-radius:999px}
-.kanban-card{display:block;background:var(--paper);border:1px solid var(--border);border-radius:var(--radius-control);padding:10px 12px;margin-bottom:8px;color:var(--ink);transition:transform var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease)}
+.kanban-col-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:2px}
+.kanban-card{display:block;background:var(--paper);border:1px solid var(--border);border-radius:var(--radius-control);padding:10px 12px;margin-bottom:8px;color:var(--ink);cursor:grab;transition:transform var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease),opacity var(--t-fast) var(--ease)}
 .kanban-card:hover,.kanban-card:focus-visible{transform:translateY(-1px);box-shadow:var(--shadow-2)}
+.kanban-card:active{cursor:grabbing}
+.kanban-card.dragging{opacity:.45}
 .kanban-card strong{display:block;font-size:12px;font-weight:740;margin-bottom:5px}
 .kanban-card span{display:block;font-size:10px;color:var(--muted)}
 .kanban-empty{font-size:10px;color:var(--muted);text-align:center;padding:14px 4px}
 @media (max-width:900px){.kanban-board{grid-template-columns:repeat(5,minmax(200px,1fr))}}
+@media (max-width:650px){.kanban-board{height:460px}}
 .row-menu{display:none;position:absolute;right:0;top:calc(100% + 4px);min-width:150px;background:var(--paper);border:1px solid var(--border);border-radius:var(--radius-control);box-shadow:var(--shadow-2);z-index:5;overflow:hidden}
 .row-menu.open{display:block}
 .row-menu-item{display:block;width:100%;text-align:left;background:transparent;border:0;padding:9px 12px;font-size:12px;color:var(--text)}
@@ -330,29 +335,7 @@ a.card.kpi-link:hover{transform:translateY(-2px);box-shadow:var(--shadow-2)}
 .week-nav-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--primary);transition:background var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
 .week-nav-btn:hover{background:var(--lav);border-color:var(--accent);transform:scale(1.06)}
 .week-nav-btn:active{transform:scale(.96)}
-.kanban-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;width:100%;align-items:start}
-.kanban-column{display:flex;flex-direction:column;min-width:0;border:1px solid var(--border);border-radius:var(--radius-card);background:var(--bg);overflow:hidden}
-.kanban-column-header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;font-size:11px;font-weight:760;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-bottom:2px solid var(--line);background:var(--paper)}
-.kanban-column-count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--lav);color:var(--primary);font-size:11px;font-weight:760}
-.kanban-column-body{display:flex;flex-direction:column;gap:8px;padding:10px;min-height:120px;flex:1}
-.kanban-column-body.drag-over{background:color-mix(in srgb, var(--accent) 8%, transparent)}
-.kanban-empty{color:var(--muted);font-size:11px;margin:8px 0;text-align:center}
-.kanban-card{border-radius:8px;padding:9px 11px;background:var(--paper);border-left:3px solid currentColor;box-shadow:var(--shadow-1);display:flex;flex-direction:column;gap:3px;font-size:11px;line-height:1.3;cursor:grab;transition:box-shadow var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
-.kanban-card:hover{box-shadow:var(--shadow-2)}
-.kanban-card.dragging{opacity:.4}
-.kanban-card-title{font-weight:700;color:var(--ink)}
-.kanban-card-meta,.kanban-card-due{color:var(--muted);font-variant-numeric:tabular-nums}
 .color-dot{display:inline-block;width:8px;height:8px;border-radius:999px;margin-right:5px;vertical-align:middle}
-.kanban-card.prio-critica{background:var(--redlight);color:var(--red)}
-.kanban-card.prio-alta{background:var(--orangelight);color:var(--orange)}
-.kanban-card.prio-media{background:var(--bluelight);color:var(--blue)}
-.kanban-card.prio-baja{background:var(--greenlight);color:var(--green)}
-@media (max-width:1100px){
-  .kanban-board{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media (max-width:620px){
-  .kanban-board{grid-template-columns:1fr}
-}
 .toast-stack{position:fixed;right:16px;bottom:16px;z-index:200;display:flex;flex-direction:column-reverse;gap:10px;max-width:320px}
 .toast-alert{position:relative;background:var(--paper);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:var(--shadow-2);padding:14px 36px 14px 16px;animation:toast-in var(--t-base) var(--ease);transition:opacity var(--duration-fast) var(--ease-standard),transform var(--duration-fast) var(--ease-standard)}
 .toast-alert.leaving{opacity:0;transform:translateY(-6px)}

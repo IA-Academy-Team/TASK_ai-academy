@@ -220,20 +220,23 @@
       <div class="kanban-board">
         <% kanbanCols.forEach(function(col) { %>
         <% var colTasks = tasks.filter(function(t) { return t.status === col[0]; }); %>
-        <div class="kanban-col">
+        <div class="kanban-col" data-status="<%= col[0] %>">
           <div class="kanban-col-head"><h3><%= col[1] %></h3><b><%= colTasks.length %></b></div>
+          <div class="kanban-col-body">
           <% if (colTasks.length === 0) { %><p class="kanban-empty">Sin tareas</p><% } %>
           <% colTasks.forEach(function(t) { %>
           <% const owner = ownerCandidates.find(function(u){ return u.id === t.ownerId }); %>
-          <a class="kanban-card" href="/tareas/<%= t.id %>">
+          <a class="kanban-card" draggable="true" data-task-id="<%= t.id %>" data-status="<%= t.status %>" href="/tareas/<%= t.id %>">
             <strong>#<%= t.order %> <%= t.title %></strong>
             <span><%= owner ? owner.name : t.ownerId %></span>
             <span><span class="badge <%= t.priority %>"><%= t.priority %></span> · Vence <%= t.due %></span>
           </a>
           <% }) %>
+          </div>
         </div>
         <% }) %>
       </div>
+      <%- include('../partials/kanban-dnd') %>
       <% } else { %>
       <div class="table-wrap">
       <table class="table">

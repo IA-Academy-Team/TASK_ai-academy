@@ -1,0 +1,104 @@
+<script>
+(function () {
+  var board = document.querySelector('.kanban-board');
+  if (!board) return;
+
+  var dragged = null;
+
+  function updateCounts() {
+    board.querySelectorAll('.kanban-col').forEach(function (col) {
+      var count = col.querySelectorAll('.kanban-card').length;
+      var b = col.querySelector('.kanban-col-head b');
+      if (b) b.textContent = String(count);
+    });
+  }
+
+  function syncEmptyState(col) {
+    var body = col.querySelector('.kanban-col-body');
+    if (!body) return;
+    var hasCards = body.querySelector('.kanban-card') !== null;
+    var empty = body.querySelector('.kanban-empty');
+    if (hasCards && empty) {
+      empty.remove();
+    } else if (!hasCards && !empty) {
+      var p = document.createElement('p');
+      p.className = 'kanban-empty';
+      p.textContent = 'Sin tareas';
+      body.appendChild(p);
+    }
+  }
+
+  board.querySelectorAll('.kanban-card').forEach(function (card) {
+    card.addEventListener('dragstart', function (e) {
+      dragged = card;
+      card.classList.add('dragging');
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', card.dataset.taskId || '');
+      }
+    });
+    card.addEventListener('dragend', function () {
+      card.classList.remove('dragging');
+      dragged = null;
+    });
+  });
+
+  board.querySelectorAll('.kanban-col').forEach(function (col) {
+    col.addEventListener('dragover', function (e) {
+      if (!dragged) return;
+      e.preventDefault();
+      col.classList.add('drag-over');
+    });
+    col.addEventListener('dragleave', function (e) {
+      if (!col.contains(e.relatedTarget)) col.classList.remove('drag-over');
+    });
+    col.addEventListener('drop', function (e) {
+      e.preventDefault();
+      col.classList.remove('drag-over');
+      if (!dragged) return;
+
+      var card = dragged;
+      var fromCol = card.closest('.kanban-col');
+      var toBody = col.querySelector('.kanban-col-body');
+      var toStatus = col.dataset.status;
+      var fromStatus = card.dataset.status;
+      if (!toBody || !toStatus || toStatus === fromStatus) return;
+
+      toBody.appendChild(card);
+      card.dataset.status = toStatus;
+      updateCounts();
+      syncEmptyState(fromCol);
+      syncEmptyState(col);
+
+      fetch('/tareas/' + card.dataset.taskId + '/estado', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ status: toStatus }),
+      })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; });
+        })
+        .then(function (data) {
+          if (!data || !data.success) {
+            revert(data && data.error);
+          }
+        })
+        .catch(function () {
+          revert('Revisá tu conexión e intentá de nuevo.');
+        });
+
+      function revert(message) {
+        var fromBody = fromCol.querySelector('.kanban-col-body');
+        if (fromBody) fromBody.appendChild(card);
+        card.dataset.status = fromStatus;
+        updateCounts();
+        syncEmptyState(fromCol);
+        syncEmptyState(col);
+        if (typeof showErrorAlert === 'function') {
+          showErrorAlert('No se pudo mover la tarea', message || 'Intentá de nuevo.');
+        }
+      }
+    });
+  });
+})();
+</script>

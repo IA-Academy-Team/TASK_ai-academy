@@ -111,19 +111,22 @@
       <div class="kanban-board">
         <% kanbanCols.forEach(function(col) { %>
         <% var colTasks = tasks.filter(function(r) { return r.task.status === col[0]; }); %>
-        <div class="kanban-col">
+        <div class="kanban-col" data-status="<%= col[0] %>">
           <div class="kanban-col-head"><h3><%= col[1] %></h3><b><%= colTasks.length %></b></div>
+          <div class="kanban-col-body">
           <% if (colTasks.length === 0) { %><p class="kanban-empty">Sin tareas</p><% } %>
           <% colTasks.forEach(function(r) { %>
-          <a class="kanban-card" href="/tareas/<%= r.task.id %>">
+          <a class="kanban-card" draggable="true" data-task-id="<%= r.task.id %>" data-status="<%= r.task.status %>" href="/tareas/<%= r.task.id %>">
             <strong>#<%= r.task.order %> <%= r.task.title %></strong>
             <span><%= r.projectName || "Independiente" %></span>
             <span><span class="badge <%= r.task.priority %>"><%= r.task.priority %></span> · <%= r.task.estimate %> h</span>
           </a>
           <% }) %>
+          </div>
         </div>
         <% }) %>
       </div>
+      <%- include('partials/kanban-dnd') %>
       <% } else { %>
       <div class="table-wrap">
       <table class="table my-task-table">
