@@ -173,7 +173,15 @@
         var qs = [];
         if (e) qs.push('estado=' + e);
         responsable.forEach(function(id) { qs.push('responsable=' + id); });
+        if (vista !== 'lista') qs.push('vista=' + vista);
         return '/proyectos/' + project.id + (qs.length ? '?' + qs.join('&') : '');
+      }
+      function vistaHref(v) {
+        var qs = [];
+        if (estado) qs.push('estado=' + estado);
+        responsable.forEach(function(id) { qs.push('responsable=' + id); });
+        qs.push('vista=' + v);
+        return '/proyectos/' + project.id + '?' + qs.join('&');
       }
     %>
     <div class="filters">
@@ -204,8 +212,28 @@
     </section>
 
     <section class="card pad">
+      <div class="sectiontitle"><h2>Tareas</h2><div class="view-toggle" role="group" aria-label="Vista de tareas"><a href="<%= vistaHref('lista') %>" class="<%= vista === 'lista' ? 'on' : '' %>" aria-current="<%= vista === 'lista' ? 'true' : 'false' %>">Lista</a><a href="<%= vistaHref('kanban') %>" class="<%= vista === 'kanban' ? 'on' : '' %>" aria-current="<%= vista === 'kanban' ? 'true' : 'false' %>">Kanban</a></div></div>
       <% if (tasks.length === 0) { %>
       <%- include('../partials/empty-state', { text: 'Sin tareas en esta vista.' }) %>
+      <% } else if (vista === 'kanban') { %>
+      <% var kanbanCols = [['pendiente', 'Pendiente'], ['activa', 'Activa'], ['revision', 'Revisión'], ['completada', 'Completada'], ['bloqueada', 'Bloqueada']]; %>
+      <div class="kanban-board">
+        <% kanbanCols.forEach(function(col) { %>
+        <% var colTasks = tasks.filter(function(t) { return t.status === col[0]; }); %>
+        <div class="kanban-col">
+          <div class="kanban-col-head"><h3><%= col[1] %></h3><b><%= colTasks.length %></b></div>
+          <% if (colTasks.length === 0) { %><p class="kanban-empty">Sin tareas</p><% } %>
+          <% colTasks.forEach(function(t) { %>
+          <% const owner = ownerCandidates.find(function(u){ return u.id === t.ownerId }); %>
+          <a class="kanban-card" href="/tareas/<%= t.id %>">
+            <strong>#<%= t.order %> <%= t.title %></strong>
+            <span><%= owner ? owner.name : t.ownerId %></span>
+            <span><span class="badge <%= t.priority %>"><%= t.priority %></span> · Vence <%= t.due %></span>
+          </a>
+          <% }) %>
+        </div>
+        <% }) %>
+      </div>
       <% } else { %>
       <div class="table-wrap">
       <table class="table">

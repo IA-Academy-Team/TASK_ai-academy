@@ -27,6 +27,7 @@ const STATE_FILTERS: StateFilter[] = [
   "cancelada",
 ];
 const ORDER_KEYS: OrderKey[] = ["sequence", "due", "priority"];
+const VISTA_OPTIONS = ["lista", "kanban"];
 
 interface RankableTask {
   status: string;
@@ -72,6 +73,9 @@ mytasksRouter.get("/mis-tareas", async (req, res) => {
   const orden: OrderKey = ORDER_KEYS.includes(ordenRaw as OrderKey)
     ? (ordenRaw as OrderKey)
     : "priority";
+  const vistaRaw =
+    typeof req.query.vista === "string" ? req.query.vista : "lista";
+  const vista = VISTA_OPTIONS.includes(vistaRaw) ? vistaRaw : "lista";
 
   const [ownedRaw, supportRaw] = await Promise.all([
     listTasksForOwner(req.user.id),
@@ -127,6 +131,7 @@ mytasksRouter.get("/mis-tareas", async (req, res) => {
     kpiCompletadasRows: completadasRows.map(toKpiRow),
     estado,
     orden,
+    vista,
     showing: filtered.length,
     of: owned.filter((r) => r.task.status !== "cancelada").length,
     urgencyBuckets: bucketTasksByUrgency(

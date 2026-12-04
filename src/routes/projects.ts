@@ -172,6 +172,8 @@ projectsRouter.get("/proyectos/:id", async (req, res) => {
   if (!estadoParsed.success) {
     throw new HttpError(400, "estado inválido");
   }
+  const vistaRaw = typeof req.query.vista === "string" ? req.query.vista : "";
+  const vista = vistaRaw === "kanban" ? "kanban" : "lista";
 
   const allTasks = await listTasksByProject(project.id);
 
@@ -274,6 +276,7 @@ projectsRouter.get("/proyectos/:id", async (req, res) => {
     activeCount,
     reviewCount,
     estado: estadoParsed.data ?? null,
+    vista,
     peopleLoad,
     responsable: responsableFilter,
     user: req.user,

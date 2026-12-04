@@ -85,7 +85,7 @@
     <% } %>
 
     <section class="card my-task-panel">
-      <div class="my-task-panel-head"><h2>Actividades donde soy responsable</h2><p>Haz clic para abrir la ficha de una tarea</p></div>
+      <div class="my-task-panel-head"><div><h2>Actividades donde soy responsable</h2><p>Haz clic para abrir la ficha de una tarea</p></div><div class="view-toggle" role="group" aria-label="Vista de tareas"><a href="/mis-tareas?estado=<%= estado %>&orden=<%= orden %>&vista=lista" class="<%= vista === 'lista' ? 'on' : '' %>" aria-current="<%= vista === 'lista' ? 'true' : 'false' %>">Lista</a><a href="/mis-tareas?estado=<%= estado %>&orden=<%= orden %>&vista=kanban" class="<%= vista === 'kanban' ? 'on' : '' %>" aria-current="<%= vista === 'kanban' ? 'true' : 'false' %>">Kanban</a></div></div>
       <div class="my-task-filter-box">
         <div><span class="my-task-filter-label">Filtrar por estado</span><div class="my-task-filters">
         <% [['todas','Todas',total],['vencidas','Vencidas',vencidas],['urgentes','Urgentes',urgentes],['activa','En ejecución',active],['revision','En validación',review],['pendiente','Pendientes',pending],['bloqueada','Bloqueadas',blocked],['completada','Finalizadas',completadas],['cancelada','Canceladas',cancelled]].forEach(function(f) { %>
@@ -106,6 +106,24 @@
     <section class="card my-task-panel">
       <% if (tasks.length === 0) { %>
       <%- include('partials/empty-state', { text: 'Sin tareas en esta vista.' }) %>
+      <% } else if (vista === 'kanban') { %>
+      <% var kanbanCols = [['pendiente', 'Pendiente'], ['activa', 'Activa'], ['revision', 'Revisión'], ['completada', 'Completada'], ['bloqueada', 'Bloqueada']]; %>
+      <div class="kanban-board">
+        <% kanbanCols.forEach(function(col) { %>
+        <% var colTasks = tasks.filter(function(r) { return r.task.status === col[0]; }); %>
+        <div class="kanban-col">
+          <div class="kanban-col-head"><h3><%= col[1] %></h3><b><%= colTasks.length %></b></div>
+          <% if (colTasks.length === 0) { %><p class="kanban-empty">Sin tareas</p><% } %>
+          <% colTasks.forEach(function(r) { %>
+          <a class="kanban-card" href="/tareas/<%= r.task.id %>">
+            <strong>#<%= r.task.order %> <%= r.task.title %></strong>
+            <span><%= r.projectName || "Independiente" %></span>
+            <span><span class="badge <%= r.task.priority %>"><%= r.task.priority %></span> · <%= r.task.estimate %> h</span>
+          </a>
+          <% }) %>
+        </div>
+        <% }) %>
+      </div>
       <% } else { %>
       <div class="table-wrap">
       <table class="table my-task-table">
