@@ -14,7 +14,7 @@
 <div class="app">
   <%- include('../partials/sidebar', { active: 'usuarios', user }) %>
   <main class="content">
-    <%- include('../partials/navbar', { active: 'usuarios', actions: [{ label: 'Crear usuario', icon: 'plus', onclick: "document.getElementById('create-user-modal').classList.add('open')" }] }) %>
+    <%- include('../partials/navbar', { active: 'usuarios', actions: [{ label: 'Crear usuario', icon: 'plus', showLabel: true, onclick: "document.getElementById('create-user-modal').classList.add('open')" }] }) %>
     <div class="topbar">
       <div>
         <h1 class="page-title">Administración de usuarios</h1>
