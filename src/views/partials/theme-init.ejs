@@ -9,7 +9,7 @@
     }
     var fontScale = localStorage.getItem("aiacademy-font-scale");
     if (fontScale) {
-      document.documentElement.style.zoom = (parseInt(fontScale, 10) / 100).toString();
+      document.documentElement.style.fontSize = (14 * (parseInt(fontScale, 10) / 100)).toFixed(2) + "px";
     }
   } catch (e) {}
 })();

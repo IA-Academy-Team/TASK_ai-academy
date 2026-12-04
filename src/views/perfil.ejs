@@ -79,7 +79,7 @@
       var btn = e.target.closest('button[data-scale]');
       if (!btn) return;
       var scale = btn.dataset.scale;
-      document.documentElement.style.zoom = (parseInt(scale, 10) / 100).toString();
+      document.documentElement.style.fontSize = (14 * (parseInt(scale, 10) / 100)).toFixed(2) + 'px';
       try { localStorage.setItem(KEY, scale); } catch (err) {}
       mark(scale);
       saved.hidden = false;

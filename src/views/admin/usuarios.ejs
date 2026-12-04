@@ -36,7 +36,7 @@
                 <span class="chip-avatar" style="--chip-bg:<%= u.color || 'var(--primary)' %>;--chip-fg:var(--primary-text)"><%= (u.name || u.email || '?').charAt(0).toUpperCase() %></span>
                 <span>
                   <strong style="display:block;color:var(--ink)"><%= u.name %></strong>
-                  <span style="display:block;color:var(--muted);font-size:11px"><%= u.email %></span>
+                  <span style="display:block;color:var(--muted);font-size:0.7857rem"><%= u.email %></span>
                 </span>
               </span>
             </td>
@@ -73,7 +73,7 @@
       <div class="modal-panel">
         <h3>Crear usuario</h3>
         <% if (error) { %><div class="error"><%= error %></div><% } %>
-        <p style="color:var(--muted);font-size:12px;margin:0 0 14px">
+        <p style="color:var(--muted);font-size:0.8571rem;margin:0 0 14px">
           Se crea con la contraseña genérica <strong><%= genericPassword %></strong>. El usuario
           deberá cambiarla al iniciar sesión por primera vez.
         </p>
@@ -97,7 +97,7 @@
       <div class="modal-backdrop" onclick="closeRoleModal()"></div>
       <div class="modal-panel">
         <h3>Cambiar rol</h3>
-        <p id="change-role-text" style="color:var(--muted);font-size:13px;margin:0 0 14px"></p>
+        <p id="change-role-text" style="color:var(--muted);font-size:0.9286rem;margin:0 0 14px"></p>
         <form method="post" id="change-role-form" class="form-grid" onsubmit='return aiacademyConfirmSubmit(this, "¿Cambiar el rol de " + this.dataset.userName + " a " + this.role.options[this.role.selectedIndex].text + "?")'>
           <div class="field full"><label>Rol *</label>
             <select name="role" id="change-role-select" required>
