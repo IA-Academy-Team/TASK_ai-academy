@@ -19,7 +19,7 @@
   <%- include('../partials/sidebar', { active: 'proyectos', user }) %>
   <main class="content">
     <%
-      var projectsNavActions = [{ label: 'Crear tarea', href: '/tareas/nueva', variant: 'subtle', icon: 'plus' }];
+      var projectsNavActions = [{ label: 'Crear tarea', href: '/tareas/nueva', variant: 'subtle', icon: 'plus', showLabel: true }];
       if (user.role === "administrador") {
         projectsNavActions.push({ label: 'Carga masiva', onclick: "document.getElementById('modal-carga-masiva-proyectos').classList.add('open')", variant: 'subtle', icon: 'upload' });
         projectsNavActions.push({ label: 'Crear proyecto', href: '/proyectos/nuevo', icon: 'folder-plus', showLabel: true });
