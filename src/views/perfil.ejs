@@ -44,7 +44,50 @@
         </div>
       </form>
     </section>
+
+    <section class="card pad">
+      <div class="sectiontitle"><h2>Tamaño de fuente</h2></div>
+      <p class="subtitle" style="margin:0 0 14px">Ajustá el tamaño del texto en toda la aplicación. La preferencia se guarda en este navegador.</p>
+      <div class="view-toggle" role="group" aria-label="Tamaño de fuente" id="font-scale-toggle">
+        <button type="button" data-scale="90">Pequeño</button>
+        <button type="button" data-scale="100">Normal</button>
+        <button type="button" data-scale="112">Grande</button>
+        <button type="button" data-scale="125">Muy grande</button>
+      </div>
+      <div class="success" id="font-scale-saved" hidden style="margin-top:14px">Preferencia guardada en este navegador.</div>
+    </section>
   </main>
+  <script>
+  (function () {
+    var KEY = 'aiacademy-font-scale';
+    var toggle = document.getElementById('font-scale-toggle');
+    var saved = document.getElementById('font-scale-saved');
+    var current = localStorage.getItem(KEY) || '100';
+    var hideTimer = null;
+
+    function mark(scale) {
+      toggle.querySelectorAll('button').forEach(function (btn) {
+        var on = btn.dataset.scale === scale;
+        btn.classList.toggle('on', on);
+        btn.setAttribute('aria-current', on ? 'true' : 'false');
+      });
+    }
+
+    mark(current);
+
+    toggle.addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-scale]');
+      if (!btn) return;
+      var scale = btn.dataset.scale;
+      document.documentElement.style.zoom = (parseInt(scale, 10) / 100).toString();
+      try { localStorage.setItem(KEY, scale); } catch (err) {}
+      mark(scale);
+      saved.hidden = false;
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(function () { saved.hidden = true; }, 2500);
+    });
+  })();
+  </script>
 </div>
 </body>
 </html>

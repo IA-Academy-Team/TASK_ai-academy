@@ -7,6 +7,10 @@
     if (localStorage.getItem("aiacademy-sidebar") === "expanded") {
       document.documentElement.setAttribute("data-sidebar", "expanded");
     }
+    var fontScale = localStorage.getItem("aiacademy-font-scale");
+    if (fontScale) {
+      document.documentElement.style.zoom = (parseInt(fontScale, 10) / 100).toString();
+    }
   } catch (e) {}
 })();
 </script>
