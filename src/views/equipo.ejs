@@ -10,7 +10,7 @@
 <%- include('partials/theme-init') %>
 <%- include('partials/styles') %>
 <style>
-.team-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.team-kpi{min-height:120px;padding:19px}.team-kpi small{font-size:11px;color:var(--muted)}.team-kpi strong{display:block;margin:14px 0 8px;font-size:27px;line-height:1}.team-kpi p{margin:0;font-size:10px;color:var(--muted)}.team-load-card{padding:20px;margin:0}.team-load-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.team-load-head h2{margin:0;font-size:15px}.team-load-head p{margin:0;font-size:10.5px;color:var(--muted)}.team-load-table th{font-size:10px}.team-load-table td{padding-top:13px;padding-bottom:13px}.team-person{display:flex;align-items:center;gap:9px;font-weight:740}.team-person .chip-avatar{width:29px;height:29px}.team-load-note{margin:13px 0 0;color:var(--muted);font-size:10px;line-height:1.5}@media (max-width:900px){.team-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.team-load-head{align-items:flex-start;flex-direction:column}}@media (max-width:540px){.team-kpis{grid-template-columns:1fr}.team-load-card{padding:16px}}
+.team-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.team-kpi{min-height:120px;padding:19px;display:flex;flex-direction:column;align-items:flex-start}.team-kpi small{font-size:11px;color:var(--muted)}.team-kpi strong{display:block;margin:14px 0 8px;font-size:27px;line-height:1}.team-kpi p{margin:0;font-size:10px;color:var(--muted)}.team-load-card{padding:20px;margin:0}.team-load-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.team-load-head h2{margin:0;font-size:15px}.team-load-head p{margin:0;font-size:10.5px;color:var(--muted)}.team-load-table th{font-size:10px}.team-load-table td{padding-top:13px;padding-bottom:13px}.team-person{display:flex;align-items:center;gap:9px;font-weight:740}.team-person .chip-avatar{width:29px;height:29px}.team-load-note{margin:13px 0 0;color:var(--muted);font-size:10px;line-height:1.5}@media (max-width:900px){.team-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.team-load-head{align-items:flex-start;flex-direction:column}}@media (max-width:540px){.team-kpis{grid-template-columns:1fr}.team-load-card{padding:16px}}
 </style>
 </head>
 <body>
@@ -33,7 +33,12 @@
       </div>
     </div>
 
-    <section class="team-kpis"><article class="card team-kpi"><small>Personas activas</small><strong><%= summary.people %></strong><p>Colaboradores en proyectos</p></article><article class="card team-kpi"><small>Tareas por ejecutar</small><strong><%= summary.pending %></strong><p>Asignadas y pendientes</p></article><article class="card team-kpi"><small>En ejecución</small><strong><%= summary.active %></strong><p>En todos los proyectos</p></article><article class="card team-kpi"><small>Horas presupuestadas abiertas</small><strong><%= summary.openHours %> h</strong><p>No representan horas reales</p></article></section>
+    <section class="team-kpis" aria-label="Indicadores de operatividad">
+      <article class="card team-kpi"><span class="kpi-icon"><%- include('partials/icon', { kind: 'users', size: 18 }) %></span><small>Personas activas</small><strong class="kpi-value"><%= summary.people %></strong><p>Colaboradores en proyectos</p></article>
+      <article class="card team-kpi"><span class="kpi-icon"><%- include('partials/icon', { kind: 'clock', size: 18 }) %></span><small>Tareas por ejecutar</small><strong class="kpi-value"><%= summary.pending %></strong><p>Asignadas y pendientes</p></article>
+      <article class="card team-kpi"><span class="kpi-icon"><%- include('partials/icon', { kind: 'reorder', size: 18 }) %></span><small>En ejecución</small><strong class="kpi-value"><%= summary.active %></strong><p>En todos los proyectos</p></article>
+      <article class="card team-kpi"><span class="kpi-icon"><%- include('partials/icon', { kind: 'chart', size: 18 }) %></span><small>Horas presupuestadas abiertas</small><strong class="kpi-value"><%= summary.openHours %> h</strong><p>No representan horas reales</p></article>
+    </section>
 
     <div class="filters" style="margin-bottom:14px">
       <% ['dia', 'semana', 'mes'].forEach(function(p) { %>
